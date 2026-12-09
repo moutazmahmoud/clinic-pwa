@@ -1,5 +1,1 @@
-import Loading from "@/components/ui/Loading";
-
-export default function AdminDashboardLoading() {
-    return <Loading />;
-}
+export { default } from "@/components/dashboard/PageLoading";

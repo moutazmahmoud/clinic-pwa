@@ -1,226 +1,73 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { supabase } from "@/lib/supabase";
-import { useRouter } from "@/i18n/navigation";
-import { Clinic } from "@/types";
-import { useDashboard } from "@/components/layout/DashboardContext";
-import { Button } from "@/components/ui/Button";
-import { Input } from "@/components/ui/Input";
-import { AREAS, SPECIALTIES } from "@/constants";
-import { Loader2, Stethoscope, Save, CheckCircle2 } from "lucide-react";
+import { useTranslations } from "next-intl";
+import { Check, ExternalLink } from "lucide-react";
+import type { Clinic } from "@/types";
+import { api } from "@/lib/data";
+import { useSession } from "@/lib/session";
+import { PageHeader } from "@/components/dashboard/Shell";
+import PageLoading from "@/components/dashboard/PageLoading";
+import { Button, ButtonLink } from "@/components/ui/Button";
+import { Field, Input, Textarea } from "@/components/ui/Input";
+import { Card } from "@/components/ui/Loading";
 
-export default function ClinicProfilePage() {
-    const router = useRouter();
-    const { setTitle } = useDashboard();
-    const [loading, setLoading] = useState(true);
-    const [saving, setSaving] = useState(false);
-    const [message, setMessage] = useState<{ type: 'success' | 'error', text: string } | null>(null);
-    const [clinic, setClinic] = useState<Clinic | null>(null);
-    const [formData, setFormData] = useState({
-        name: "",
-        specialty: "",
-        area: "",
-        phone: "",
-        working_hours: "",
-        bio: "",
-        address: "",
-    });
+const FIELDS = ["name", "name_ar", "doctor_name", "doctor_name_ar", "phone", "fee_egp", "working_hours", "address", "address_ar", "bio", "bio_ar"] as const;
+type Form = Record<(typeof FIELDS)[number], string>;
+
+export default function ClinicProfile() {
+    const t = useTranslations("Profile");
+    const c = useTranslations("Common");
+    const { user } = useSession();
+    const id = user?.profileId ?? "";
+    const [form, setForm] = useState<Form | null>(null);
+    const [state, setState] = useState<"idle" | "saving" | "saved" | "error">("idle");
 
     useEffect(() => {
-        setTitle("Clinic Profile");
-        fetchProfile();
-    }, [setTitle]);
+        if (!id) return;
+        api.getClinic(id).then((cl) => cl && setForm(Object.fromEntries(FIELDS.map((k) => [k, String(cl[k as keyof Clinic] ?? "")])) as Form));
+    }, [id]);
 
-    const fetchProfile = async () => {
-        try {
-            const { data: { user } } = await supabase.auth.getUser();
-            if (!user) {
-                router.push("/login");
-                return;
-            }
+    if (!form) return <PageLoading />;
 
-            const { data, error } = await supabase
-                .from("clinics")
-                .select("*")
-                .eq("email", user.email!)
-                .single();
+    const bind = (k: keyof Form) => ({
+        value: form[k],
+        onChange: (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => { setForm({ ...form, [k]: e.target.value }); setState("idle"); },
+    });
 
-            if (error || !data) {
-                console.error("Error fetching profile:", error);
-                router.push("/");
-                return;
-            }
-
-            setClinic(data as Clinic);
-            setFormData({
-                name: data.name,
-                specialty: data.specialty,
-                area: data.area,
-                phone: data.phone,
-                working_hours: data.working_hours,
-                bio: data.bio || "",
-                address: data.address || "",
-            });
-            setLoading(false);
-        } catch (error) {
-            console.error(error);
-            router.push("/login");
-        }
-    };
-
-    const handleSubmit = async (e: React.FormEvent) => {
+    const save = async (e: React.FormEvent) => {
         e.preventDefault();
-        setSaving(true);
-        setMessage(null);
-
+        setState("saving");
         try {
-            const { error } = await supabase
-                .from("clinics")
-                .update({
-                    name: formData.name,
-                    specialty: formData.specialty,
-                    area: formData.area,
-                    phone: formData.phone,
-                    working_hours: formData.working_hours,
-                    bio: formData.bio,
-                    address: formData.address,
-                })
-                .eq("id", clinic?.id);
-
-            if (error) throw error;
-
-            setMessage({ type: 'success', text: "Clinic profile updated successfully!" });
-            setClinic(prev => prev ? { ...prev, ...formData } : null);
-        } catch (error: any) {
-            setMessage({ type: 'error', text: error.message || "Failed to update profile" });
-        } finally {
-            setSaving(false);
-        }
+            await api.updateClinic(id, { ...form, fee_egp: form.fee_egp ? Number(form.fee_egp) : null });
+            setState("saved");
+        } catch { setState("error"); }
     };
-
-    if (loading) return (
-        <div className="flex min-h-screen items-center justify-center bg-gray-50">
-            <Loader2 className="h-10 w-10 animate-spin text-primary" />
-        </div>
-    );
 
     return (
-        <div className="max-w-3xl mx-auto space-y-6 pb-12">
-            {/* Header Section */}
-            <div className="flex items-center gap-4 p-6 rounded-2xl bg-white shadow-sm border border-gray-100">
-                <div className="h-16 w-16 rounded-2xl bg-blue-100 flex items-center justify-center">
-                    <Stethoscope className="h-8 w-8 text-blue-600" />
-                </div>
-                <div>
-                    <h2 className="text-2xl font-bold text-gray-900">Clinic Information</h2>
-                    <p className="text-gray-500">Manage your clinic details and patients will see this information</p>
-                </div>
-            </div>
-
-            {/* Profile Form */}
-            <div className="p-8 rounded-3xl bg-white shadow-sm border border-gray-100">
-                <form onSubmit={handleSubmit} className="space-y-8">
-                    {message && (
-                        <div className={`p-4 rounded-xl flex items-center gap-3 ${message.type === 'success' ? 'bg-green-50 text-green-700 border border-green-100' : 'bg-red-50 text-red-700 border border-red-100'
-                            }`}>
-                            {message.type === 'success' && <CheckCircle2 className="h-5 w-5" />}
-                            <p className="text-sm font-medium">{message.text}</p>
-                        </div>
-                    )}
-
-                    <div className="grid gap-6 md:grid-cols-2">
-                        <Input
-                            label="Clinic Name"
-                            value={formData.name}
-                            onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-                            placeholder="Clinic Name"
-                            required
-                        />
-
-                        <Input
-                            label="Phone Number"
-                            value={formData.phone}
-                            onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
-                            placeholder="Contact Number"
-                            required
-                        />
-
-                        <div className="space-y-2">
-                            <label className="text-sm font-medium text-gray-700">Specialty</label>
-                            <select
-                                className="flex h-10 w-full rounded-2xl border-gray-200 bg-gray-50/50 px-3 py-2 text-sm focus:outline-none focus:ring-4 focus:ring-primary/5 focus:border-primary focus:bg-white transition-all"
-                                value={formData.specialty}
-                                onChange={(e) => setFormData({ ...formData, specialty: e.target.value })}
-                                required
-                            >
-                                <option value="">Select Specialty</option>
-                                {SPECIALTIES.map(s => <option key={s} value={s}>{s}</option>)}
-                            </select>
-                        </div>
-
-                        <div className="space-y-2">
-                            <label className="text-sm font-medium text-gray-700">Area</label>
-                            <select
-                                className="flex h-10 w-full rounded-2xl border-gray-200 bg-gray-50/50 px-3 py-2 text-sm focus:outline-none focus:ring-4 focus:ring-primary/5 focus:border-primary focus:bg-white transition-all"
-                                value={formData.area}
-                                onChange={(e) => setFormData({ ...formData, area: e.target.value })}
-                                required
-                            >
-                                <option value="">Select Area</option>
-                                {AREAS.map(a => <option key={a} value={a}>{a}</option>)}
-                            </select>
-                        </div>
-
-                        <Input
-                            label="Working Hours"
-                            value={formData.working_hours}
-                            onChange={(e) => setFormData({ ...formData, working_hours: e.target.value })}
-                            placeholder="e.g. 9:00 AM - 5:00 PM"
-                            required
-                            containerClassName="md:col-span-2"
-                        />
-
-                        <Input
-                            label="Address"
-                            value={formData.address}
-                            onChange={(e) => setFormData({ ...formData, address: e.target.value })}
-                            placeholder="Full Address"
-                            containerClassName="md:col-span-2"
-                        />
-
-                        <div className="space-y-2 md:col-span-2">
-                            <label className="text-sm font-bold text-gray-700 ml-1">Bio / Description</label>
-                            <textarea
-                                className="flex min-h-[100px] w-full rounded-2xl border-gray-200 bg-gray-50/50 px-4 py-3 text-sm focus:outline-none focus:ring-4 focus:ring-primary/5 focus:border-primary focus:bg-white transition-all placeholder:text-gray-400"
-                                value={formData.bio}
-                                onChange={(e) => setFormData({ ...formData, bio: e.target.value })}
-                                placeholder="Brief description of your clinic"
-                            />
-                        </div>
-                    </div>
-
-                    <div className="pt-4">
-                        <Button
-                            type="submit"
-                            className="w-full h-12 text-base font-bold shadow-lg shadow-primary/20"
-                            disabled={saving}
-                        >
-                            {saving ? (
-                                <>
-                                    <Loader2 className="mr-2 h-5 w-5 animate-spin" />
-                                    Updating Profile...
-                                </>
-                            ) : (
-                                <>
-                                    <Save className="mr-2 h-5 w-5" />
-                                    Save Profile Details
-                                </>
-                            )}
-                        </Button>
+        <div className="animate-rise mx-auto max-w-4xl">
+            <PageHeader title={t("title")} subtitle={t("sub")}
+                action={<ButtonLink href={`/clinics/${id}`} variant="outline" size="sm"><ExternalLink />{t("preview")}</ButtonLink>} />
+            <Card className="p-5 sm:p-8">
+                <form onSubmit={save} className="grid gap-5 sm:grid-cols-2">
+                    <Field label={t("name")}><Input required {...bind("name")} /></Field>
+                    <Field label={t("nameAr")}><Input dir="rtl" {...bind("name_ar")} /></Field>
+                    <Field label={t("doctor")}><Input {...bind("doctor_name")} /></Field>
+                    <Field label={t("doctorAr")}><Input dir="rtl" {...bind("doctor_name_ar")} /></Field>
+                    <Field label={t("phone")}><Input dir="ltr" required {...bind("phone")} /></Field>
+                    <Field label={t("fee")}><Input type="number" min={0} step={10} {...bind("fee_egp")} /></Field>
+                    <Field label={t("hours")} className="sm:col-span-2"><Input {...bind("working_hours")} /></Field>
+                    <Field label={t("address")}><Input {...bind("address")} /></Field>
+                    <Field label={t("addressAr")}><Input dir="rtl" {...bind("address_ar")} /></Field>
+                    <Field label={t("bio")}><Textarea {...bind("bio")} /></Field>
+                    <Field label={t("bioAr")}><Textarea dir="rtl" {...bind("bio_ar")} /></Field>
+                    <div className="flex items-center gap-3 sm:col-span-2">
+                        <Button type="submit" loading={state === "saving"}>{c("save")}</Button>
+                        {state === "saved" && <span className="inline-flex items-center gap-1.5 text-sm font-semibold text-pine-700"><Check className="size-4" />{c("saved")}</span>}
+                        {state === "error" && <span className="text-sm text-rose-700">{c("error")}</span>}
                     </div>
                 </form>
-            </div>
+            </Card>
         </div>
     );
 }

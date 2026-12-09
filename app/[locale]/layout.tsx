@@ -1,41 +1,56 @@
-import { NextIntlClientProvider } from 'next-intl';
-import { getMessages } from 'next-intl/server';
+import { NextIntlClientProvider } from "next-intl";
+import { getMessages, getTranslations, setRequestLocale } from "next-intl/server";
+import type { Metadata, Viewport } from "next";
+// Self-hosted fonts (no request to Google at build or run time).
+import "@fontsource-variable/fraunces/opsz.css";
+import "@fontsource-variable/fraunces/opsz-italic.css";
+import "@fontsource-variable/inter/index.css";
+import "@fontsource/ibm-plex-sans-arabic/arabic-400.css";
+import "@fontsource/ibm-plex-sans-arabic/arabic-500.css";
+import "@fontsource/ibm-plex-sans-arabic/arabic-600.css";
+import "@fontsource/ibm-plex-sans-arabic/arabic-700.css";
+import { notFound } from "next/navigation";
+import { routing } from "@/i18n/navigation";
+import { SessionProvider } from "@/lib/session";
+import { DemoBanner } from "@/components/site/DemoBanner";
 import "../globals.css";
-import type { Metadata } from 'next';
 
-export const metadata: Metadata = {
-    title: "ClinicBook",
-    description: "Book your clinic appointment in seconds",
-    manifest: "/manifest.json",
-    icons: {
-        icon: "/icons/icon-192x192.png",
-        apple: "/icons/icon-192x192.png",
-    },
+export function generateStaticParams() {
+    return routing.locales.map((locale) => ({ locale }));
+}
+
+export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
+    const { locale } = await params;
+    const t = await getTranslations({ locale, namespace: "Meta" });
+    return {
+        title: { default: t("title"), template: `%s · ${locale === "ar" ? "موعد" : "Mawid"}` },
+        description: t("description"),
+        manifest: "/manifest.webmanifest",
+        icons: { icon: "/icons/icon-192.png", apple: "/icons/apple-touch-icon.png" },
+        appleWebApp: { capable: true, title: locale === "ar" ? "موعد" : "Mawid", statusBarStyle: "default" },
+    };
+}
+
+export const viewport: Viewport = {
+    themeColor: "#f6f3ec",
+    width: "device-width",
+    initialScale: 1,
 };
 
-export default async function LocaleLayout({
-    children,
-    params
-}: {
-    children: React.ReactNode;
-    params: Promise<{ locale: string }>;
-}) {
-    // Ensure that the incoming `locale` is valid
+export default async function LocaleLayout({ children, params }: { children: React.ReactNode; params: Promise<{ locale: string }> }) {
     const { locale } = await params;
-
-    // Providing all messages to the client
-    // side is the easiest way to get started
+    if (!routing.locales.includes(locale as "en" | "ar")) notFound();
+    setRequestLocale(locale);
     const messages = await getMessages();
 
     return (
-        <html lang={locale} dir={locale === 'ar' ? 'rtl' : 'ltr'}>
-            <head>
-                <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=0" />
-                <meta name="theme-color" content="#4F46E5" />
-            </head>
-            <body>
+        <html lang={locale} dir={locale === "ar" ? "rtl" : "ltr"}>
+            <body className="min-h-dvh">
                 <NextIntlClientProvider messages={messages}>
-                    {children}
+                    <SessionProvider>
+                        <DemoBanner />
+                        {children}
+                    </SessionProvider>
                 </NextIntlClientProvider>
             </body>
         </html>

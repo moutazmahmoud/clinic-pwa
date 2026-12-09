@@ -1,30 +1,18 @@
-import { MetadataRoute } from 'next'
+import type { MetadataRoute } from "next";
 
 export default function manifest(): MetadataRoute.Manifest {
     return {
-        name: 'Local Clinic Booking',
-        short_name: 'ClinicBook',
-        description: 'Book appointments with local doctors instantly',
-        start_url: '/',
-        display: 'standalone',
-        background_color: '#ffffff',
-        theme_color: '#000000',
+        name: "Mawid · Clinic booking",
+        short_name: "Mawid",
+        description: "Find a trusted doctor in Cairo and book in under a minute.",
+        start_url: "/",
+        display: "standalone",
+        background_color: "#f6f3ec",
+        theme_color: "#f6f3ec",
         icons: [
-            {
-                src: '/favicon.ico',
-                sizes: 'any',
-                type: 'image/x-icon',
-            },
-            {
-                src: '/icon-192x192.png',
-                sizes: '192x192',
-                type: 'image/png'
-            },
-            {
-                src: '/icon-512x512.png',
-                sizes: '512x512',
-                type: 'image/png'
-            }
+            { src: "/icons/icon-192.png", sizes: "192x192", type: "image/png" },
+            { src: "/icons/icon-512.png", sizes: "512x512", type: "image/png" },
+            { src: "/icons/maskable-512.png", sizes: "512x512", type: "image/png", purpose: "maskable" },
         ],
-    }
+    };
 }

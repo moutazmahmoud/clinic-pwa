@@ -1,51 +1,19 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import { supabase } from "@/lib/supabase";
-import { DashboardShell } from "@/components/layout/DashboardShell";
-import { DashboardProvider, useDashboard } from "@/components/layout/DashboardContext";
-import { useRouter } from "@/i18n/navigation";
-
-function ClinicDataFetcher({ children }: { children: React.ReactNode }) {
-    const { setUserName } = useDashboard();
-    const router = useRouter();
-    const [fetched, setFetched] = useState(false);
-
-    useEffect(() => {
-        const fetchUser = async () => {
-            const { data: { user } } = await supabase.auth.getUser();
-            if (!user) {
-                router.push("/login");
-                return;
-            }
-
-            const { data } = await supabase
-                .from("clinics")
-                .select("name")
-                .eq("email", user.email!)
-                .single();
-
-            if (data) {
-                setUserName(data.name);
-            }
-            setFetched(true);
-        };
-
-        fetchUser();
-    }, [setUserName, router]);
-
-    // Render children immediately, update name when ready
-    return <>{children}</>;
-}
+import { useTranslations } from "next-intl";
+import { CalendarClock, LayoutGrid, ListChecks, Store } from "lucide-react";
+import { DashboardShell } from "@/components/dashboard/Shell";
 
 export default function ClinicLayout({ children }: { children: React.ReactNode }) {
+    const t = useTranslations("Dash");
     return (
-        <DashboardProvider>
-            <ClinicDataFetcher>
-                <DashboardShell userRole="clinic">
-                    {children}
-                </DashboardShell>
-            </ClinicDataFetcher>
-        </DashboardProvider>
+        <DashboardShell role="clinic" nav={[
+            { href: "/clinic/dashboard", label: t("overview"), icon: LayoutGrid, exact: true },
+            { href: "/clinic/dashboard/bookings", label: t("bookings"), icon: ListChecks },
+            { href: "/clinic/dashboard/availability", label: t("availability"), icon: CalendarClock },
+            { href: "/clinic/dashboard/profile", label: t("profile"), icon: Store },
+        ]}>
+            {children}
+        </DashboardShell>
     );
 }

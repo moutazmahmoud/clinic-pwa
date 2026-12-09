@@ -59,7 +59,7 @@ CREATE POLICY "Clinics can view their own profile" ON clinics
 
 -- Admin Management for Clinics
 CREATE POLICY "Admin has full access to clinics" ON clinics
-  FOR ALL USING ((select auth.jwt() ->> 'email') = 'moutaz.prof.egy@gmail.com');
+  FOR ALL USING (false /* admin access: see migrations, public.is_admin() */);
 
 -- Public can register as clinic
 CREATE POLICY "Public can register as clinic" ON clinics
@@ -79,7 +79,7 @@ CREATE POLICY "Public can register as patient" ON patients
 
 -- Admin Management for Patients
 CREATE POLICY "Admin has full access to patients" ON patients
-  FOR ALL USING ((select auth.jwt() ->> 'email') = 'moutaz.prof.egy@gmail.com');
+  FOR ALL USING (false /* admin access: see migrations, public.is_admin() */);
 
 -- ==========================================
 -- POLICIES FOR APPOINTMENTS
@@ -101,4 +101,4 @@ CREATE POLICY "Clinics can manage their own appointments" ON appointments
 
 -- Admin Management for Appointments
 CREATE POLICY "Admin has full access to appointments" ON appointments
-  FOR ALL USING ((select auth.jwt() ->> 'email') = 'moutaz.prof.egy@gmail.com');
+  FOR ALL USING (false /* admin access: see migrations, public.is_admin() */);

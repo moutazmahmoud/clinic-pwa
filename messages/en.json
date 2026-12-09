@@ -1,158 +1,312 @@
 {
-    "Common": {
-        "loading": "Loading...",
-        "error": "Something went wrong",
-        "required": "Required"
+    "Meta": {
+        "title": "Mawid: book a clinic appointment in Cairo",
+        "description": "Find a trusted doctor near you, see open times, and book in under a minute."
     },
-    "Navbar": {
-        "findDoctors": "Find Doctors",
-        "howItWorks": "How it Works",
-        "login": "Login",
-        "createAccount": "Create Account",
-        "bookNow": "Book Now",
-        "signOut": "Sign Out",
-        "myAppointments": "My Appointments"
+    "Common": {
+        "loading": "Loading…",
+        "save": "Save changes",
+        "saved": "Saved",
+        "cancel": "Cancel",
+        "back": "Back",
+        "error": "Something went wrong. Please try again.",
+        "egp": "EGP",
+        "minutes": "{n} min",
+        "years": "{n} yrs",
+        "all": "All",
+        "or": "or"
+    },
+    "Nav": {
+        "findDoctors": "Find a doctor",
+        "forClinics": "For clinics",
+        "how": "How it works",
+        "login": "Log in",
+        "register": "Sign up",
+        "dashboard": "My dashboard",
+        "signOut": "Sign out",
+        "language": "العربية"
+    },
+    "Demo": {
+        "banner": "Live demo with sample data. Everything you do stays in this browser.",
+        "reset": "Reset demo",
+        "tryAs": "Try it as",
+        "patient": "Patient",
+        "clinic": "Clinic",
+        "admin": "Admin",
+        "patientHint": "See bookings and book a visit",
+        "clinicHint": "Run today's schedule",
+        "adminHint": "Manage every clinic"
     },
     "Hero": {
-        "title": "Your Health, Simply Booked",
-        "subtitle": "Find the best local clinics and book your appointment in seconds.",
-        "searchExample": "Try 'Dental' or 'Maadi'..."
+        "eyebrow": "Clinics across Cairo",
+        "title": "See a good doctor, <em>this week.</em>",
+        "subtitle": "Search verified clinics, compare fees and reviews, and pick a time that is actually free. No phone calls, no waiting on hold.",
+        "searchPlaceholder": "Doctor or clinic name",
+        "anyArea": "Any area",
+        "anySpecialty": "Any specialty",
+        "search": "Search",
+        "trust1": "Verified clinics",
+        "trust2": "Free for patients",
+        "trust3": "Confirm on WhatsApp",
+        "previewTitle": "Next open times",
+        "previewToday": "Today",
+        "previewTomorrow": "Tomorrow",
+        "previewBooked": "Booked for {time}"
     },
-    "Features": {
-        "badge": "Why customers love us",
-        "title": "Booking made simple",
-        "subtitle": "Speed, simplicity, and trust are at the core of everything we do.",
-        "items": {
-            "noAccount": {
-                "title": "No Account Needed",
-                "description": "Book appointments instantly without the hassle of signing up."
-            },
-            "verified": {
-                "title": "Verified Clinics Only",
-                "description": "We personally verify every clinic on our platform."
-            },
-            "realtime": {
-                "title": "Real-time Availability",
-                "description": "See up-to-date slots and book what works for you."
-            },
-            "whatsapp": {
-                "title": "WhatsApp Integrated",
-                "description": "Get confirmations directly on WhatsApp. Simple and familiar."
-            }
-        }
+    "Specialties": {
+        "title": "Browse by specialty",
+        "count": "{n, plural, =0 {No clinics yet} one {{count} clinic} other {{count} clinics}}"
     },
-    "HowItWorks": {
-        "title": "How it Works",
-        "subtitle": "Booking a doctor's appointment has never been this simple.",
-        "steps": {
-            "step1": {
-                "title": "1. Find a Clinic",
-                "description": "Select your area and the specialist you need."
-            },
-            "step2": {
-                "title": "2. Choose a Slot",
-                "description": "View real-time availability and pick a time."
-            },
-            "step3": {
-                "title": "3. Book Instantly",
-                "description": "Enter your details and confirm via WhatsApp."
-            }
-        }
+    "How": {
+        "eyebrow": "How it works",
+        "title": "From search to seat in three steps",
+        "s1": "Find the right doctor",
+        "s1b": "Filter by area and specialty. Every clinic shows its fee, hours and real patient ratings.",
+        "s2": "Pick a time that's free",
+        "s2b": "You only see open slots, updated live, so you never book a time that's already gone.",
+        "s3": "Confirm and show up",
+        "s3b": "Get a booking code and a WhatsApp message ready to send to the clinic. Cancel anytime from your account."
     },
-    "Stats": {
-        "clinics": "Partner Clinics",
-        "patients": "Happy Patients",
-        "bookings": "Successful Bookings",
-        "rating": "Average Rating"
+    "ForClinics": {
+        "eyebrow": "For clinics",
+        "title": "A front desk that never misses a call",
+        "body": "Mawid gives your clinic one screen for the whole day: who's coming, who's late, and which slots are still open. Patients book themselves, you confirm with one tap.",
+        "p1": "Weekly hours and time off in one place",
+        "p2": "Confirm, complete or mark no-shows in a tap",
+        "p3": "Bookings and no-show rate at a glance",
+        "cta": "See the clinic dashboard"
     },
     "Testimonials": {
-        "title": "What our users say",
-        "subtitle": "Join thousands of satisfied patients who trust ClinicBook.",
-        "items": {
-            "user1": "The easiest way to book a doctor in Cairo. No phone calls needed!",
-            "user2": "I love the WhatsApp integration. I got my confirmation in seconds.",
-            "user3": "Verified clinics give me peace of mind. Highly recommended."
-        }
+        "title": "Patients and clinics, in their words",
+        "q1": "I booked a pediatrician for my son at 11pm and had a confirmed slot the next afternoon. No calls at all.",
+        "a1": "Mariam, Nasr City",
+        "q2": "Our no-shows dropped because patients get a clear time and a WhatsApp confirmation.",
+        "a2": "Reception, dental clinic in Maadi",
+        "q3": "Seeing the fee before I go is everything. No surprises at the desk.",
+        "a3": "Youssef, Zamalek"
     },
     "FAQ": {
-        "title": "Frequently Asked Questions",
-        "questions": {
-            "q1": "Is it completely free?",
-            "a1": "Yes, booking through ClinicBook is 100% free for patients.",
-            "q2": "Do I need an account?",
-            "a2": "No, you can book instantly without creating an account.",
-            "q3": "How do I cancel?",
-            "a3": "You can cancel directly through the WhatsApp link provided in your confirmation."
-        }
+        "title": "Questions, answered",
+        "q1": "Is Mawid free for patients?",
+        "a1": "Yes. You pay the clinic's normal consultation fee at the visit, nothing to Mawid.",
+        "q2": "Do I need an account to book?",
+        "a2": "No. You can book as a guest with your name and phone. An account lets you see and cancel your bookings.",
+        "q3": "How do I cancel?",
+        "a3": "From My bookings, or by replying to the clinic on WhatsApp.",
+        "q4": "How are clinics verified?",
+        "a4": "Clinics are added by our team after we check the license and address. Patients can only review clinics they visited."
     },
-    "BottomCTA": {
-        "title": "Ready to book your next appointment?",
-        "subtitle": "Don't wait in lines. Find your doctor and book now.",
-        "button": "Get Started Now"
+    "CTA": {
+        "title": "Your next appointment is a minute away.",
+        "button": "Find a doctor"
+    },
+    "Footer": {
+        "tagline": "Clinic booking for Cairo, in Arabic and English.",
+        "patients": "Patients",
+        "clinics": "Clinics",
+        "join": "List your clinic",
+        "rights": "Sample project. Clinics and people shown are fictional."
+    },
+    "Search": {
+        "title": "Find a doctor",
+        "results": "{n, plural, =0 {No clinics found} one {{count} clinic} other {{count} clinics}}",
+        "sort": "Sort",
+        "sortRating": "Top rated",
+        "sortFee": "Lowest fee",
+        "clear": "Clear filters",
+        "emptyTitle": "No clinics match",
+        "emptyBody": "Try another area or specialty, or clear the filters.",
+        "from": "Fee",
+        "book": "Book",
+        "nextOpen": "Next open"
+    },
+    "Clinic": {
+        "about": "About",
+        "address": "Address",
+        "hours": "Working hours",
+        "phone": "Phone",
+        "fee": "Consultation fee",
+        "visit": "Visit length",
+        "experience": "Experience",
+        "reviews": "reviews",
+        "notFound": "This clinic isn't available.",
+        "backToSearch": "Back to search",
+        "closed": "Not taking bookings right now"
+    },
+    "Booking": {
+        "title": "Book a visit",
+        "pickDay": "Choose a day",
+        "pickTime": "Choose a time",
+        "closedDay": "The clinic is closed this day.",
+        "fullDay": "Fully booked. Try the next day.",
+        "yourDetails": "Your details",
+        "name": "Full name",
+        "phone": "Mobile number",
+        "phoneHint": "The clinic will contact you on this number.",
+        "confirm": "Confirm booking",
+        "summary": "{date} at {time}",
+        "taken": "Someone just took that time. Please pick another.",
+        "loginNudge": "Have an account? <link>Log in</link> to keep track of this booking.",
+        "free": "No payment now. Pay at the clinic."
+    },
+    "Confirm": {
+        "title": "You're booked",
+        "body": "We've sent your request to {clinic}. They'll confirm shortly.",
+        "code": "Booking code",
+        "whatsapp": "Send on WhatsApp",
+        "whatsappMsg": "Hello, I booked through Mawid.\nClinic: {clinic}\nName: {name}\nDate: {date}\nTime: {time}\nCode: {code}",
+        "myBookings": "View my bookings",
+        "home": "Back to home",
+        "addToCalendar": "Add to calendar"
     },
     "Auth": {
-        "loginTitle": "Login",
-        "registerTitle": "Create Account",
-        "email": "Email Address",
+        "loginTitle": "Welcome back",
+        "loginSub": "Log in to manage your bookings.",
+        "registerTitle": "Create your account",
+        "registerSub": "Keep all your bookings in one place.",
+        "email": "Email",
         "password": "Password",
-        "signIn": "Sign In",
-        "register": "Register",
-        "clinicLogin": "Clinic Login",
-        "patientLogin": "Patient Login",
-        "dontHaveAccount": "Don't have an account?",
-        "alreadyHaveAccount": "Already have an account?",
-        "loading": "Loading..."
+        "name": "Full name",
+        "phone": "Mobile number",
+        "login": "Log in",
+        "register": "Create account",
+        "noAccount": "New to Mawid? <link>Create an account</link>",
+        "haveAccount": "Already have an account? <link>Log in</link>",
+        "invalid": "Email or password is incorrect.",
+        "emailTaken": "An account with this email already exists.",
+        "checkEmail": "Check your inbox to confirm your email, then log in.",
+        "demoNote": "Demo: pick a role below, no password needed.",
+        "clinicNote": "Clinics are added by the Mawid team. Already listed? Log in with your clinic email.",
+        "side1": "Booked a doctor without a single phone call.",
+        "side2": "Salma, Maadi"
     },
-    "Admin": {
-        "dashboard": "Admin Dashboard",
-        "clinicsManagement": "Clinics Management",
-        "addNewClinic": "Add New Clinic",
-        "clinicName": "Clinic Name",
-        "area": "Area",
-        "specialty": "Specialty",
-        "status": "Status",
-        "actions": "Actions",
-        "active": "Active",
-        "disabled": "Disabled",
-        "disable": "Disable",
-        "enable": "Enable",
-        "emailForLogin": "Email (for Login)",
-        "phone": "Phone",
-        "workingHours": "Working Hours",
-        "cancel": "Cancel",
-        "createClinic": "Create Clinic",
-        "bio": "Biography / Description",
-        "address": "Full Address",
-        "imageUrl": "Image URL (Direct link)",
-        "creating": "Creating...",
-        "clinicCreated": "Clinic created! Please ensure a matching Auth User exists with this email.",
-        "error": "Error: {message}"
-    },
-    "Patient": {
-        "myAppointments": "My Appointments",
-        "noAppointments": "You haven't booked any appointments yet.",
-        "bookFirst": "Find a doctor and book your first visit!",
-        "clinic": "Clinic",
-        "date": "Date",
-        "time": "Time",
-        "status": "Status",
-        "details": "Details",
-        "cancel": "Cancel",
-        "cancelled": "Cancelled",
-        "backToHome": "Back to Home",
-        "bookingId": "Booking ID",
+    "Status": {
         "pending": "Pending",
         "confirmed": "Confirmed",
         "completed": "Completed",
-        "noShow": "No Show",
-        "whatsapp": "WhatsApp"
+        "no-show": "No-show",
+        "cancelled": "Cancelled"
     },
-    "Clinics": {
-        "viewDetails": "View Details",
-        "about": "About the Clinic",
-        "location": "Location",
-        "bookAppointment": "Book an Appointment",
-        "contactInfo": "Contact Information",
-        "featured": "Featured Clinic"
+    "Dash": {
+        "overview": "Overview",
+        "bookings": "Bookings",
+        "availability": "Availability",
+        "profile": "Clinic profile",
+        "account": "Account",
+        "myBookings": "My bookings",
+        "findDoctor": "Find a doctor",
+        "clinics": "Clinics",
+        "addClinic": "Add clinic",
+        "viewSite": "View site",
+        "greeting": "Good {period}, {name}",
+        "morning": "morning",
+        "afternoon": "afternoon",
+        "evening": "evening"
+    },
+    "Patient": {
+        "upcoming": "Upcoming",
+        "past": "Past",
+        "next": "Your next visit",
+        "noUpcoming": "No upcoming visits",
+        "noUpcomingBody": "Find a doctor and book a time that suits you.",
+        "noPast": "Your past visits will show here.",
+        "cancel": "Cancel booking",
+        "cancelConfirm": "Cancel this booking?",
+        "keep": "Keep it",
+        "rebook": "Book again",
+        "directions": "Directions",
+        "profileTitle": "Your details",
+        "profileSub": "Clinics use these to reach you about your bookings."
+    },
+    "ClinicDash": {
+        "today": "Today",
+        "todayCount": "{n, plural, =0 {No visits today} one {{count} visit today} other {{count} visits today}}",
+        "week": "This week",
+        "pending": "Awaiting confirmation",
+        "noShowRate": "No-show rate",
+        "last30": "last 30 days",
+        "chartTitle": "Bookings, next 7 days",
+        "schedule": "Today's schedule",
+        "emptyToday": "Nothing booked for today yet.",
+        "now": "Now",
+        "confirm": "Confirm",
+        "complete": "Done",
+        "noShow": "No-show",
+        "cancel": "Cancel",
+        "call": "Call",
+        "all": "All bookings",
+        "filterUpcoming": "Upcoming",
+        "filterPast": "Past",
+        "search": "Search patient name or phone",
+        "patient": "Patient",
+        "when": "When",
+        "status": "Status",
+        "actions": "Actions",
+        "noResults": "No bookings match."
+    },
+    "Availability": {
+        "title": "Weekly hours",
+        "sub": "Patients can book any slot inside these hours.",
+        "slot": "Visit length",
+        "closed": "Closed",
+        "from": "From",
+        "to": "To",
+        "timeOff": "Time off",
+        "timeOffSub": "Block a few hours or a whole day.",
+        "date": "Date",
+        "reason": "Reason (optional)",
+        "add": "Block time",
+        "noTimeOff": "No time off planned.",
+        "remove": "Remove",
+        "invalid": "End time must be after start time."
+    },
+    "Profile": {
+        "title": "Clinic profile",
+        "sub": "This is what patients see on your page.",
+        "name": "Clinic name (English)",
+        "nameAr": "Clinic name (Arabic)",
+        "doctor": "Doctor (English)",
+        "doctorAr": "Doctor (Arabic)",
+        "bio": "About (English)",
+        "bioAr": "About (Arabic)",
+        "address": "Address (English)",
+        "addressAr": "Address (Arabic)",
+        "phone": "Phone / WhatsApp",
+        "fee": "Fee (EGP)",
+        "hours": "Hours shown on profile",
+        "preview": "Preview page"
+    },
+    "Admin": {
+        "title": "Platform overview",
+        "clinics": "Clinics",
+        "active": "Active",
+        "hidden": "Hidden",
+        "bookings30": "Bookings, 30 days",
+        "patients": "Patients",
+        "completion": "Completed visits",
+        "bySpecialty": "Bookings by specialty, 30 days",
+        "allClinics": "All clinics",
+        "search": "Search clinics",
+        "show": "Show",
+        "hide": "Hide",
+        "clinic": "Clinic",
+        "area": "Area",
+        "rating": "Rating",
+        "status": "Status",
+        "newTitle": "Add a clinic",
+        "newSub": "The clinic logs in with this email. Create the matching login in Supabase Auth.",
+        "email": "Login email",
+        "specialty": "Specialty",
+        "create": "Add clinic",
+        "created": "Clinic added."
+    },
+    "Days": {
+        "0": "Sunday",
+        "1": "Monday",
+        "2": "Tuesday",
+        "3": "Wednesday",
+        "4": "Thursday",
+        "5": "Friday",
+        "6": "Saturday"
     }
 }
