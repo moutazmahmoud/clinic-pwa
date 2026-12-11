@@ -6,7 +6,7 @@ import { CalendarCheck, MessageCircle, Phone, RotateCcw, Send, Sparkles, X } fro
 import { Link, usePathname } from "@/i18n/navigation";
 import { formatDate, formatTime } from "@/lib/slots";
 import { cn } from "@/lib/utils";
-import type { Booking, Contact } from "@/lib/assistant/tools";
+import type { Booking, Contact, Memo } from "@/lib/assistant/tools";
 
 type Msg = {
     role: "user" | "assistant";
@@ -14,6 +14,7 @@ type Msg = {
     booking?: Booking | null;
     contact?: Contact | null;
     tone?: "error" | "urgent";
+    memo?: Memo;
 };
 
 const KEY = "mawid-assistant";
@@ -46,7 +47,8 @@ export function ChatWidget() {
     }, [msgs, busy]);
     useEffect(() => { if (open) field.current?.focus(); }, [open]);
 
-    if (HIDDEN.some((p) => pathname.startsWith(p))) return null;
+    // Whole segments only: "/clinic" is the dashboard, "/clinics" is the public list.
+    if (HIDDEN.some((p) => pathname === p || pathname.startsWith(`${p}/`))) return null;
 
     const send = async (text: string) => {
         const content = text.trim().slice(0, 500);
@@ -61,6 +63,7 @@ export function ChatWidget() {
                 headers: { "Content-Type": "application/json" },
                 body: JSON.stringify({
                     locale,
+                    memo: [...msgs].reverse().find((m) => m.memo)?.memo,
                     // Only real turns go back to the model, not error notes.
                     messages: next.filter((m) => !m.tone || m.tone === "urgent").map(({ role, content }) => ({ role, content })),
                 }),
@@ -70,7 +73,7 @@ export function ChatWidget() {
                 const key = data.error === "limit" ? "limit" : data.error === "offline" ? "offline" : "busy";
                 setMsgs([...next, { role: "assistant", content: t(key), tone: "error" }]);
             } else {
-                setMsgs([...next, { role: "assistant", content: data.reply, booking: data.booking, contact: data.contact, tone: data.guard ? "urgent" : undefined }]);
+                setMsgs([...next, { role: "assistant", content: data.reply, booking: data.booking, contact: data.contact, memo: data.memo, tone: data.guard ? "urgent" : undefined }]);
             }
         } catch {
             setMsgs([...next, { role: "assistant", content: t("busy"), tone: "error" }]);

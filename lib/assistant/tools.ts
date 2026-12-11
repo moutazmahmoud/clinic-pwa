@@ -1,6 +1,8 @@
 import type { Appointment, Clinic } from "@/types";
 import { AREAS, SPECIALTIES, findArea, findSpecialty } from "@/constants";
-import { addDaysTo, cairoNow, freeTimes, store } from "./data";
+import { addDaysTo, cairoNow, freeTimes, store, weekday } from "./data";
+
+const DAY = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
 import { normalizePhone } from "./guardrails";
 
 /** Tool definitions in the OpenAI-compatible format every provider here accepts. */
@@ -81,12 +83,45 @@ export interface Contact {
     whatsapp: string;
 }
 
+/**
+ * Facts from earlier tool calls. The browser keeps it between turns and sends
+ * it back, so the model doesn't search again each message or lose real ids.
+ * It is checked on the way in (see cleanMemo) and the tools re-check every id.
+ */
+export interface Memo {
+    clinics: { id: string; name: string; doctor: string }[];
+    offered: { clinic_id: string; date: string; times: string[] }[];
+}
+
+export function cleanMemo(input: unknown): Memo {
+    const m = (input ?? {}) as Partial<Memo>;
+    const str = (v: unknown, n: number) => (typeof v === "string" ? v.slice(0, n) : "");
+    const id = /^[\w-]{1,40}$/, date = /^\d{4}-\d{2}-\d{2}$/, time = /^\d{2}:\d{2}$/;
+    return {
+        clinics: (Array.isArray(m.clinics) ? m.clinics : []).filter((c) => id.test(c?.id)).slice(-6)
+            .map((c) => ({ id: c.id, name: str(c.name, 60), doctor: str(c.doctor, 60) })),
+        offered: (Array.isArray(m.offered) ? m.offered : []).filter((o) => id.test(o?.clinic_id) && date.test(o?.date)).slice(-3)
+            .map((o) => ({ clinic_id: o.clinic_id, date: o.date, times: (Array.isArray(o.times) ? o.times : []).filter((t) => time.test(t)).slice(0, 8) })),
+    };
+}
+
+// A short yes, in English or Arabic, with no new details in it.
+const YES = /\b(yes|yeah|yep|yup|sure|ok|okay|confirm(ed)?|book it|go ahead|correct|right|please do)\b|(^|\s)(أيوه|ايوه|أيوة|ايوة|أيوا|ايوا|اه|آه|تمام|ماشي|أكد|اكد|أكّد|احجز|موافق|نعم|اوكي|أوكي|صح|يلا|ياريت)(\s|$|[.!،,])/i;
+export const isConfirmation = (text: string) => text.length <= 80 && !/\d{6,}/.test(text.replace(/\s/g, "")) && YES.test(text);
+
 /** What happened during a turn, for the cards under the reply. */
 export interface Trace {
     clinicIds: string[];
     booking?: Booking;
     contact?: Contact;
     tools: string[];
+    memo: Memo;
+    /** The patient's latest message, to check a booking was really confirmed. */
+    lastUser: string;
+}
+
+function remember(trace: Trace, clinic_id: string, date: string, times: string[]) {
+    trace.memo.offered = [...trace.memo.offered.filter((o) => !(o.clinic_id === clinic_id && o.date === date)), { clinic_id, date, times: times.slice(0, 8) }].slice(-3);
 }
 
 const brief = (c: Clinic) => ({
@@ -113,6 +148,8 @@ export async function runTool(name: string, args: Record<string, unknown>, trace
                 .sort((a, b) => (b.rating ?? 0) - (a.rating ?? 0))
                 .slice(0, 6);
             trace.clinicIds.push(...found.map((c) => c.id));
+            const known = trace.memo.clinics.filter((c) => !found.some((f) => f.id === c.id));
+            trace.memo.clinics = [...known, ...found.map((c) => ({ id: c.id, name: c.name, doctor: c.doctor_name ?? "" }))].slice(-6);
             return found.length ? found.map(brief) : { clinics: [], note: "No match. Try without the area, or another specialty." };
         }
 
@@ -124,19 +161,26 @@ export async function runTool(name: string, args: Record<string, unknown>, trace
                 if (!/^\d{4}-\d{2}-\d{2}$/.test(args.date)) return { error: "date must be yyyy-MM-dd" };
                 if (args.date < today) return { error: "That date has passed." };
                 const r = await freeTimes(clinic, args.date);
-                return { date: args.date, open: r.open, free_times: r.times.slice(0, 16), more: Math.max(0, r.times.length - 16) };
+                remember(trace, clinic.id, args.date, r.times);
+                return { date: args.date, weekday: DAY[weekday(args.date)], open: r.open, free_times: r.times.slice(0, 8), more: Math.max(0, r.times.length - 8) };
             }
-            const days: { date: string; free_times: string[] }[] = [];
-            for (let i = 0; i < 14 && days.length < 3; i++) {
+            const days: { date: string; weekday: string; free_times: string[] }[] = [];
+            for (let i = 0; i < 14 && days.length < 2; i++) {
                 const date = addDaysTo(today, i);
                 const r = await freeTimes(clinic, date);
-                if (r.times.length) days.push({ date, free_times: r.times.slice(0, 8) });
+                if (r.times.length) {
+                    days.push({ date, weekday: DAY[weekday(date)], free_times: r.times.slice(0, 6) });
+                    remember(trace, clinic.id, date, r.times);
+                }
             }
             return days.length ? { days } : { days: [], note: "No free times in the next two weeks." };
         }
 
         case "book_appointment": {
-            if (args.patient_confirmed !== true) return { error: "Not booked. Show the summary and wait for the patient to say yes." };
+            // Checked here, not left to the model: the patient's own last message must be a yes.
+            if (args.patient_confirmed !== true || !isConfirmation(trace.lastUser)) {
+                return { error: "Not booked: the patient hasn't confirmed yet. Show the one-line summary and ask them to confirm." };
+            }
             const clinic = await clinicById(args.clinic_id);
             if (!clinic) return { error: "Unknown clinic_id." };
             const name = typeof args.patient_name === "string" ? args.patient_name.trim().slice(0, 80) : "";

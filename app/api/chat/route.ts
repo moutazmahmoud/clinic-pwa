@@ -1,9 +1,12 @@
 import { NextResponse } from "next/server";
 import { askModel, ProviderError, type ChatMessage } from "@/lib/assistant/llm";
 import { checkMessage } from "@/lib/assistant/guardrails";
+import { cleanMemo } from "@/lib/assistant/tools";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
+// Room for a short wait when the free tier is rate limited.
+export const maxDuration = 60;
 
 const PER_VISITOR = Number(process.env.AI_DAILY_LIMIT_PER_VISITOR ?? 30);
 const PER_DAY = Number(process.env.AI_DAILY_LIMIT ?? 800);
@@ -43,9 +46,9 @@ export async function POST(req: Request) {
     if (!takeQuota(visitor)) return NextResponse.json({ error: "limit" }, { status: 429 });
 
     try {
-        const { text, trace, model } = await askModel(history, locale);
+        const { text, trace, model } = await askModel(history, cleanMemo(body?.memo));
         console.info("[assistant] reply", { model, tools: trace.tools, booked: !!trace.booking });
-        return NextResponse.json({ reply: text, booking: trace.booking ?? null, contact: trace.contact ?? null });
+        return NextResponse.json({ reply: text, booking: trace.booking ?? null, contact: trace.contact ?? null, memo: trace.memo });
     } catch (err) {
         const status = err instanceof ProviderError ? err.status : 500;
         console.error("[assistant] failed", status, (err as Error).message);

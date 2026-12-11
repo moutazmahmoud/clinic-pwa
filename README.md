@@ -54,6 +54,15 @@ Demo mode turns on when `NEXT_PUBLIC_DEMO_MODE=1` or when no Supabase keys are s
 - A unique index blocks double booking, and `get_booked_times()` returns taken times without exposing who booked them
 - A trigger stops clinics from editing their own rating, email or visibility
 
+### AI receptionist
+
+A chat window on the public pages (`components/assistant/ChatWidget.tsx`) talks to `app/api/chat/route.ts`, which runs any OpenAI-compatible model (Groq's free tier by default, set `GROQ_API_KEY`) with four tools in `lib/assistant/tools.ts`: search clinics, get free times, book, and contact the clinic.
+
+- It reads and books with the visitor's own Supabase permissions, so RLS applies to the AI too.
+- Booking needs a summary and a yes: the server checks the patient's own last message, not only the model's word.
+- Emergencies and self-harm get a fixed reply with 123 before any model runs (`lib/assistant/guardrails.ts`). The prompt forbids diagnosis and medication advice.
+- Rate limits retry per model call, so a step that already ran (a booking) is never repeated by a fallback model.
+
 ### Clinic teams
 
 `supabase/migrations/20261212_clinic_team.sql` adds a doctor and assistants to each clinic. The account on the clinic's email is the doctor; the doctor adds assistants by email on the Team page, and an assistant signs up with that email to reach the same dashboard.
