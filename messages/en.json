@@ -28,6 +28,7 @@
     },
     "Demo": {
         "banner": "Live demo with sample data. Everything you do stays in this browser.",
+        "bannerLive": "Live demo with sample data. It resets every night.",
         "reset": "Reset demo",
         "tryAs": "Try it as",
         "patient": "Patient",

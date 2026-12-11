@@ -4,7 +4,7 @@ import { Suspense, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { Link, useRouter } from "@/i18n/navigation";
-import { api, isDemo } from "@/lib/data";
+import { api, demoLogins, isDemo } from "@/lib/data";
 import { dashboardPath } from "@/lib/session";
 import { AuthLayout } from "@/components/auth/AuthLayout";
 import { DemoRoles } from "@/components/auth/DemoRoles";
@@ -14,7 +14,7 @@ import { Field, Input } from "@/components/ui/Input";
 export default function LoginPage() {
     const t = useTranslations("Auth");
     return (
-        <AuthLayout title={t("loginTitle")} subtitle={isDemo ? t("demoNote") : t("loginSub")}>
+        <AuthLayout title={t("loginTitle")} subtitle={demoLogins ? t("demoNote") : t("loginSub")}>
             <Suspense>
                 <LoginBody />
             </Suspense>
@@ -47,9 +47,9 @@ function LoginBody() {
 
     return (
         <div className="space-y-8">
-            {isDemo && <DemoRoles highlight={as} />}
+            {demoLogins && <DemoRoles highlight={as} />}
 
-            {isDemo && (
+            {demoLogins && (
                 <div className="flex items-center gap-4 text-xs font-semibold uppercase text-muted">
                     <span className="h-px flex-1 bg-line" />{c("or")}<span className="h-px flex-1 bg-line" />
                 </div>

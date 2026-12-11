@@ -6,11 +6,9 @@ import type { Appointment, AppointmentStatus, Clinic, ClinicSchedule, Patient, U
  * Appointments are generated relative to "today" so the demo always looks current.
  */
 
-export const DEMO_USERS = {
-    patient: { email: "salma@demo.mawid.app", name: "Salma Adel" },
-    clinic: { email: "clinic@demo.mawid.app", name: "Nile Smile Dental" },
-    admin: { email: "admin@demo.mawid.app", name: "Mawid Admin" },
-} as const;
+import { DEMO_USERS } from "./demo-users";
+
+export { DEMO_USERS };
 
 const C = (n: number) => `c-${String(n).padStart(2, "0")}`;
 

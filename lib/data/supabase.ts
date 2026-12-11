@@ -2,6 +2,8 @@ import { createBrowserClient } from "@supabase/ssr";
 import type { SupabaseClient, User } from "@supabase/supabase-js";
 import type { Appointment, Clinic, ClinicSchedule, SessionUser, UnavailableSlot, UserRole } from "@/types";
 import { DataApi, SlotTakenError, normTime } from "./api";
+import { SUPABASE_KEY, SUPABASE_URL } from "./env";
+import { DEMO_PASSWORD, DEMO_USERS } from "./demo-users";
 
 /**
  * Live backend on Supabase. Authorization is enforced by the RLS policies in
@@ -11,8 +13,8 @@ import { DataApi, SlotTakenError, normTime } from "./api";
 let client: SupabaseClient | null = null;
 function db() {
     client ??= createBrowserClient(
-        process.env.NEXT_PUBLIC_SUPABASE_URL!,
-        process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
+        SUPABASE_URL,
+        SUPABASE_KEY,
     );
     return client;
 }
@@ -64,6 +66,9 @@ export const supabaseApi: DataApi = {
         const u = await resolve(data.user);
         if (!u) throw new Error("no-profile");
         return u;
+    },
+    async signInAs(role) {
+        return supabaseApi.signIn(DEMO_USERS[role].email, DEMO_PASSWORD);
     },
     async registerPatient({ full_name, phone, email, password }) {
         const { data, error } = await db().auth.signUp({ email, password });
@@ -123,13 +128,17 @@ export const supabaseApi: DataApi = {
 
     async book(input) {
         const u = await supabaseApi.getSession();
-        const { data, error } = await db().from("appointments").insert({
-            ...input, status: "pending", patient_id: u?.role === "patient" ? u.profileId : null,
-        }).select().single();
+        // Guests may create a booking but not read bookings back (RLS), so the
+        // id is made here and the row is inserted without returning it.
+        const row: Appointment = {
+            ...input, id: crypto.randomUUID(), status: "pending",
+            patient_id: u?.role === "patient" ? u.profileId : null, created_at: new Date().toISOString(),
+        };
+        const { error } = await db().from("appointments").insert(row);
         // 23505 = unique violation on (clinic_id, date, time) for active bookings.
         if (error?.code === "23505") throw new SlotTakenError();
         if (error) throw new Error(error.message);
-        return normAppt(data as Appointment);
+        return normAppt(row);
     },
     async listClinicAppointments(clinicId) {
         return (must(await db().from("appointments").select("*").eq("clinic_id", clinicId)) as Appointment[]).map(normAppt);

@@ -61,14 +61,20 @@ npm install
 npm run dev          # demo mode if no Supabase keys are set
 ```
 
-To use a real Supabase project, create `.env.local`:
+To use a real Supabase project:
+
+1. In Authentication, add the demo users you want to sign in with (`admin@demo.mawid.app`, `clinic@demo.mawid.app`, `salma@demo.mawid.app`).
+2. Run `supabase/setup.sql` in the SQL editor. It creates the schema, policies and demo data in one transaction, and gives the admin user its role. Rebuild it with `npx tsx scripts/build-setup-sql.ts` after changing the schema or seed.
+3. Create `.env.local` with the project URL and its publishable (or anon) key:
 
 ```env
 NEXT_PUBLIC_SUPABASE_URL=...
-NEXT_PUBLIC_SUPABASE_ANON_KEY=...
+NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=...
 ```
 
-Then run, in order: `supabase/schema.sql`, `schema_update_policies.sql`, `schema_availability.sql`, and `migrations/20261209_security_and_profile.sql`.
+Newer Supabase projects don't grant table access to the API roles automatically; `migrations/20261211_api_grants.sql` does, and row-level security still decides which rows each user sees. Booking rules ask `current_patient_id()` instead of reading the patients table, so visitors need no access to patient data.
+
+For a public demo on a live project, set `NEXT_PUBLIC_DEMO_LOGINS=1` to show the one-click "Try it as" buttons. The demo accounts share a public password (`lib/data/demo-users.ts`), and `reset_demo_data()` runs every night with pg_cron to restore the clinics, regenerate appointments around today and reset those accounts.
 
 ## Screenshots
 
