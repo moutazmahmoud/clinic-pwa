@@ -4,6 +4,7 @@ import { useState } from "react";
 import { useTranslations } from "next-intl";
 import { Link, useRouter } from "@/i18n/navigation";
 import { api } from "@/lib/data";
+import { dashboardPath } from "@/lib/session";
 import { AuthLayout } from "@/components/auth/AuthLayout";
 import { Button } from "@/components/ui/Button";
 import { Field, Input } from "@/components/ui/Input";
@@ -22,8 +23,9 @@ export default function RegisterPage() {
         setBusy(true);
         setMsg(null);
         try {
-            await api.registerPatient(form);
-            router.push("/patient/dashboard");
+            // An assistant the doctor added signs up here too, and goes to the clinic.
+            const u = await api.registerPatient(form);
+            router.push(dashboardPath(u.role));
         } catch (err) {
             const m = (err as Error).message;
             setMsg(m === "email-taken" ? { kind: "error", text: t("emailTaken") }

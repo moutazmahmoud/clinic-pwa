@@ -32,11 +32,13 @@
         "reset": "Reset demo",
         "tryAs": "Try it as",
         "patient": "Patient",
-        "clinic": "Clinic",
+        "clinic": "Doctor",
         "admin": "Admin",
         "patientHint": "See bookings and book a visit",
-        "clinicHint": "Run today's schedule",
-        "adminHint": "Manage every clinic"
+        "clinicHint": "Run the clinic and its team",
+        "adminHint": "Manage every clinic",
+        "assistant": "Assistant",
+        "assistantHint": "Confirm bookings for the doctor"
     },
     "Hero": {
         "eyebrow": "Clinics across Cairo",
@@ -202,7 +204,8 @@
         "greeting": "Good {period}, {name}",
         "morning": "morning",
         "afternoon": "afternoon",
-        "evening": "evening"
+        "evening": "evening",
+        "team": "Team"
     },
     "Patient": {
         "upcoming": "Upcoming",
@@ -309,5 +312,25 @@
         "4": "Thursday",
         "5": "Friday",
         "6": "Saturday"
+    },
+    "Team": {
+        "title": "Team",
+        "sub": "Who can run this clinic's dashboard.",
+        "doctor": "Doctor",
+        "assistant": "Assistant",
+        "you": "You",
+        "add": "Add an assistant",
+        "addSub": "Assistants confirm bookings and add time off. Only you can change weekly hours, the clinic profile and the team.",
+        "name": "Name",
+        "email": "Email",
+        "addButton": "Add assistant",
+        "howToJoin": "Now ask {name} to sign up on Mawid with {email}. They'll land on this dashboard.",
+        "remove": "Remove {name}",
+        "empty": "No assistants yet.",
+        "staffTaken": "This email is already on a clinic team.",
+        "clinicEmail": "This email already runs a clinic.",
+        "doctorOnly": "Only the doctor can change this",
+        "doctorOnlyBody": "Ask the doctor if something here needs updating.",
+        "hoursReadOnly": "Only the doctor can change weekly hours. You can still add time off."
     }
 }

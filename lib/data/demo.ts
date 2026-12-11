@@ -1,5 +1,5 @@
 import { format } from "date-fns";
-import type { Appointment, Clinic, SessionUser, UserRole } from "@/types";
+import type { Appointment, Clinic, ClinicStaff, SessionUser, UserRole } from "@/types";
 import { DataApi, SlotTakenError, normTime } from "./api";
 import { buildSeed, DEMO_DB_VERSION, DEMO_USERS, type DemoDb } from "./seed";
 
@@ -46,7 +46,9 @@ function sessionFor(email: string): SessionUser | null {
     const db = load();
     if (email === DEMO_USERS.admin.email) return { email, role: "admin", profileId: "", name: DEMO_USERS.admin.name };
     const clinic = db.clinics.find((c) => c.email === email);
-    if (clinic) return { email, role: "clinic", profileId: clinic.id, name: clinic.name };
+    if (clinic) return { email, role: "clinic", profileId: clinic.id, name: clinic.name, clinicRole: "doctor" };
+    const staff = db.staff.find((s) => s.email === email);
+    if (staff) return { email, role: "clinic", profileId: staff.clinic_id, name: staff.name, clinicRole: staff.role };
     const patient = db.patients.find((p) => p.email === email);
     if (patient) return { email, role: "patient", profileId: patient.id, name: patient.full_name };
     return null;
@@ -68,6 +70,14 @@ function setSession(email: string | null) {
 function need(role?: UserRole) {
     const u = current();
     if (!u || (role && u.role !== role && u.role !== "admin")) throw new Error("not-allowed");
+    return u;
+}
+
+/** The clinic's doctor (or an admin) for this clinic; assistants are refused. */
+function needDoctor(clinicId: string) {
+    const u = need("clinic");
+    if (u.role === "admin") return u;
+    if (u.profileId !== clinicId || u.clinicRole !== "doctor") throw new Error("not-allowed");
     return u;
 }
 
@@ -97,9 +107,9 @@ export const demoApi: DataApi = {
         setSession(u.email);
         return u;
     },
-    async signInAs(role) {
+    async signInAs(account) {
         await wait(120);
-        setSession(DEMO_USERS[role].email);
+        setSession(DEMO_USERS[account].email);
         return current()!;
     },
     async registerPatient({ full_name, phone, email }) {
@@ -143,8 +153,7 @@ export const demoApi: DataApi = {
         return clinic;
     },
     async updateClinic(id, patch) {
-        const u = need("clinic");
-        if (u.role === "clinic" && u.profileId !== id) throw new Error("not-allowed");
+        needDoctor(id);
         await wait();
         const c = load().clinics.find((x) => x.id === id);
         if (c) Object.assign(c, patch);
@@ -154,8 +163,35 @@ export const demoApi: DataApi = {
     async getSchedules(clinicId) {
         return load().schedules.filter((s) => s.clinic_id === clinicId).sort((a, b) => a.day_of_week - b.day_of_week);
     },
+    async listStaff(clinicId) {
+        const u = need("clinic");
+        if (u.role === "clinic" && u.profileId !== clinicId) throw new Error("not-allowed");
+        await wait(160);
+        return load().staff.filter((s) => s.clinic_id === clinicId);
+    },
+    async addStaff({ clinic_id, name, email }) {
+        needDoctor(clinic_id);
+        await wait();
+        const db = load();
+        const e = email.trim().toLowerCase();
+        if (db.clinics.some((c) => c.email === e)) throw new Error("clinic-email");
+        if (db.staff.some((s) => s.email === e)) throw new Error("staff-taken");
+        const row: ClinicStaff = { id: uid("s"), clinic_id, email: e, name: name.trim(), role: "assistant", created_at: new Date().toISOString() };
+        db.staff.push(row);
+        save();
+        return row;
+    },
+    async removeStaff(id) {
+        const db = load();
+        const row = db.staff.find((s) => s.id === id);
+        if (!row) return;
+        needDoctor(row.clinic_id);
+        db.staff = db.staff.filter((s) => s.id !== id);
+        save();
+    },
+
     async saveSchedules(clinicId, rows) {
-        need("clinic");
+        needDoctor(clinicId);
         await wait();
         const db = load();
         db.schedules = db.schedules.filter((s) => s.clinic_id !== clinicId)

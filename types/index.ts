@@ -73,10 +73,24 @@ export interface Patient {
 
 export type UserRole = "patient" | "clinic" | "admin";
 
+/** Inside a clinic: the doctor runs everything, an assistant handles bookings and time off. */
+export type ClinicRole = "doctor" | "assistant";
+
+export interface ClinicStaff {
+    id: string;
+    clinic_id: string;
+    email: string;
+    name: string;
+    role: ClinicRole;
+    created_at?: string;
+}
+
 export interface SessionUser {
     email: string;
     role: UserRole;
     /** patients.id or clinics.id for that role; empty for admin. */
     profileId: string;
     name: string;
+    /** Set for role "clinic". */
+    clinicRole?: ClinicRole;
 }

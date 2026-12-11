@@ -28,6 +28,7 @@ interface ShellProps {
 export function DashboardShell({ role, nav, children }: ShellProps) {
     const t = useTranslations("Nav");
     const d = useTranslations("Dash");
+    const team = useTranslations("Team");
     const locale = useLocale();
     const pathname = usePathname();
     const router = useRouter();
@@ -69,6 +70,7 @@ export function DashboardShell({ role, nav, children }: ShellProps) {
                             <span className="min-w-0 flex-1">
                                 <span className="block truncate text-sm font-semibold">{user.name}</span>
                                 <span className="block truncate text-xs text-muted" dir="ltr">{user.email}</span>
+                                {user.clinicRole && <span className="block text-xs font-semibold text-pine-700">{team(user.clinicRole)}</span>}
                             </span>
                             <button onClick={signOut} className="grid size-9 place-items-center rounded-full text-muted hover:bg-rose-50 hover:text-rose-700" aria-label={t("signOut")} title={t("signOut")}>
                                 <LogOut className="size-4 rtl:-scale-x-100" />

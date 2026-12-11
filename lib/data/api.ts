@@ -1,6 +1,7 @@
 import type {
-    Appointment, AppointmentStatus, Clinic, ClinicSchedule, Patient, SessionUser, UnavailableSlot, UserRole,
+    Appointment, AppointmentStatus, Clinic, ClinicSchedule, ClinicStaff, Patient, SessionUser, UnavailableSlot,
 } from "@/types";
+import type { DemoAccount } from "./demo-users";
 
 export interface ClinicFilter {
     area?: string;
@@ -24,6 +25,12 @@ export interface NewPatient {
     password: string;
 }
 
+export interface NewStaff {
+    clinic_id: string;
+    name: string;
+    email: string;
+}
+
 export type ClinicInput = Omit<Clinic, "id" | "created_at">;
 
 /**
@@ -37,7 +44,7 @@ export interface DataApi {
     getSession(): Promise<SessionUser | null>;
     onSessionChange(cb: (user: SessionUser | null) => void): () => void;
     signIn(email: string, password: string): Promise<SessionUser>;
-    signInAs?(role: UserRole): Promise<SessionUser>;
+    signInAs?(account: DemoAccount): Promise<SessionUser>;
     registerPatient(input: NewPatient): Promise<SessionUser>;
     signOut(): Promise<void>;
 
@@ -45,6 +52,12 @@ export interface DataApi {
     getClinic(id: string): Promise<Clinic | null>;
     createClinic(input: ClinicInput): Promise<Clinic>;
     updateClinic(id: string, patch: Partial<ClinicInput>): Promise<void>;
+
+    /** The clinic's assistants. The doctor is the clinic's own account, not a row here. */
+    listStaff(clinicId: string): Promise<ClinicStaff[]>;
+    /** Doctor only. Throws "staff-taken" or "clinic-email". */
+    addStaff(input: NewStaff): Promise<ClinicStaff>;
+    removeStaff(id: string): Promise<void>;
 
     getSchedules(clinicId: string): Promise<ClinicSchedule[]>;
     saveSchedules(clinicId: string, rows: Omit<ClinicSchedule, "id">[]): Promise<void>;

@@ -11,6 +11,7 @@ import PageLoading from "@/components/dashboard/PageLoading";
 import { Button, ButtonLink } from "@/components/ui/Button";
 import { Field, Input, Textarea } from "@/components/ui/Input";
 import { Card } from "@/components/ui/Loading";
+import { DoctorOnly } from "@/components/dashboard/ClinicData";
 
 const FIELDS = ["name", "name_ar", "doctor_name", "doctor_name_ar", "phone", "fee_egp", "working_hours", "address", "address_ar", "bio", "bio_ar"] as const;
 type Form = Record<(typeof FIELDS)[number], string>;
@@ -20,14 +21,16 @@ export default function ClinicProfile() {
     const c = useTranslations("Common");
     const { user } = useSession();
     const id = user?.profileId ?? "";
+    const isDoctor = user?.clinicRole !== "assistant";
     const [form, setForm] = useState<Form | null>(null);
     const [state, setState] = useState<"idle" | "saving" | "saved" | "error">("idle");
 
     useEffect(() => {
-        if (!id) return;
+        if (!id || !isDoctor) return;
         api.getClinic(id).then((cl) => cl && setForm(Object.fromEntries(FIELDS.map((k) => [k, String(cl[k as keyof Clinic] ?? "")])) as Form));
-    }, [id]);
+    }, [id, isDoctor]);
 
+    if (!isDoctor) return <DoctorOnly />;
     if (!form) return <PageLoading />;
 
     const bind = (k: keyof Form) => ({

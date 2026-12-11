@@ -2,16 +2,17 @@
 
 import { useState } from "react";
 import { useTranslations } from "next-intl";
-import { ArrowRight, Building2, ShieldCheck, UserRound } from "lucide-react";
+import { ArrowRight, ClipboardList, ShieldCheck, Stethoscope, UserRound } from "lucide-react";
 import { useRouter } from "@/i18n/navigation";
 import { api } from "@/lib/data";
 import { dashboardPath } from "@/lib/session";
-import type { UserRole } from "@/types";
+import type { DemoAccount } from "@/lib/data/demo-users";
 import { cn } from "@/lib/utils";
 
-const ROLES: { role: UserRole; icon: typeof UserRound }[] = [
+const ROLES: { role: DemoAccount; icon: typeof UserRound }[] = [
     { role: "patient", icon: UserRound },
-    { role: "clinic", icon: Building2 },
+    { role: "clinic", icon: Stethoscope },
+    { role: "assistant", icon: ClipboardList },
     { role: "admin", icon: ShieldCheck },
 ];
 
@@ -19,9 +20,9 @@ const ROLES: { role: UserRole; icon: typeof UserRound }[] = [
 export function DemoRoles({ highlight }: { highlight?: string | null }) {
     const t = useTranslations("Demo");
     const router = useRouter();
-    const [busy, setBusy] = useState<UserRole | null>(null);
+    const [busy, setBusy] = useState<DemoAccount | null>(null);
 
-    const go = async (role: UserRole) => {
+    const go = async (role: DemoAccount) => {
         setBusy(role);
         const u = await api.signInAs!(role);
         router.push(dashboardPath(u.role));

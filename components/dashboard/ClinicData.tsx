@@ -2,11 +2,26 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { useTranslations } from "next-intl";
-import { Check, CheckCheck, Phone, UserX, X } from "lucide-react";
+import { Check, CheckCheck, LockKeyhole, Phone, UserX, X } from "lucide-react";
 import type { Appointment, AppointmentStatus, Clinic } from "@/types";
 import { api } from "@/lib/data";
 import { useSession } from "@/lib/session";
 import { cn } from "@/lib/utils";
+import { ButtonLink } from "@/components/ui/Button";
+
+/** Shown to an assistant on a page only the doctor may use. */
+export function DoctorOnly() {
+    const t = useTranslations("Team");
+    const d = useTranslations("Dash");
+    return (
+        <div className="animate-rise mx-auto max-w-xl rounded-[1.75rem] border border-line bg-surface p-8 text-center">
+            <span className="mx-auto grid size-12 place-items-center rounded-2xl bg-paper text-ink-2"><LockKeyhole className="size-5" /></span>
+            <h1 className="mt-4 font-display text-2xl font-semibold">{t("doctorOnly")}</h1>
+            <p className="mt-2 text-ink-2">{t("doctorOnlyBody")}</p>
+            <ButtonLink href="/clinic/dashboard" variant="outline" className="mt-6">{d("overview")}</ButtonLink>
+        </div>
+    );
+}
 
 /** The signed-in clinic plus its appointments, with an optimistic status setter. */
 export function useClinicData() {

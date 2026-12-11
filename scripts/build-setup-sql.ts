@@ -49,7 +49,7 @@ const reset = `-- ==============================================================
 --
 -- The public site lets anyone sign in to the demo accounts, so every night this
 -- puts the demo back: original clinics and hours, fresh appointments around
--- today, and the demo accounts' public password and roles. Real accounts and
+-- today, the demo team, and the demo accounts' public password and roles. Real accounts and
 -- patient profiles created by visitors are left alone.
 -- ==========================================================================
 
@@ -89,6 +89,7 @@ begin
   delete from appointments where true;
   delete from unavailable_slots where true;
   delete from clinics where id <> all (demo_ids);
+  delete from clinic_staff where true;
 
   insert into clinics (${clinicCols.join(", ")}) values
 ${values(seed.clinics.map((c) => clinicCols.map((k) => (k === "id" ? clinicId(c.id) : (c as unknown as Record<string, unknown>)[k])))).replace(/^/gm, "  ")}
@@ -152,6 +153,10 @@ ${SALMA_VISITS.map(([cl, o, tm, stt]) => `    (${q(clinicId(cl))}::uuid, ${o}, $
     values (v.clinic_id, d, v.at, ${q(SEED_PATIENT.full_name)}, ${q(SEED_PATIENT.phone)}, ${q(SALMA)}, v.status, (d - 3)::timestamptz);
   end loop;
 
+  -- The demo doctor's assistant.
+  insert into clinic_staff (clinic_id, email, name, role) values
+${values(seed.staff.map((x) => [clinicId(x.clinic_id), x.email, x.name, x.role])).replace(/^/gm, "  ")};
+
   -- Demo accounts: the public password, and the admin role.
   update auth.users
      set encrypted_password = crypt(${q(DEMO_PASSWORD)}, gen_salt('bf')),
@@ -196,6 +201,8 @@ ${read("supabase/migrations/20261211_api_grants.sql")}
 ${read("supabase/migrations/20261211_booking_policy.sql")}
 
 ${read("supabase/migrations/20261211_patient_signup.sql")}
+
+${read("supabase/migrations/20261212_clinic_team.sql")}
 
 ${reset}
 -- Fill the demo data now. Create the demo users in Authentication first, so they

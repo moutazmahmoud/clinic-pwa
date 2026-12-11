@@ -1,6 +1,6 @@
 import { createBrowserClient } from "@supabase/ssr";
 import type { SupabaseClient, User } from "@supabase/supabase-js";
-import type { Appointment, Clinic, ClinicSchedule, SessionUser, UnavailableSlot, UserRole } from "@/types";
+import type { Appointment, Clinic, ClinicRole, ClinicSchedule, ClinicStaff, SessionUser, UnavailableSlot, UserRole } from "@/types";
 import { DataApi, SlotTakenError, normTime } from "./api";
 import { SUPABASE_KEY, SUPABASE_URL } from "./env";
 import { DEMO_PASSWORD, DEMO_USERS } from "./demo-users";
@@ -35,7 +35,11 @@ async function resolve(user: User | null): Promise<SessionUser | null> {
     if (role === "admin") return { email, role, profileId: "", name: "Admin" };
 
     const { data: clinic } = await db().from("clinics").select("id, name").eq("email", email).maybeSingle();
-    if (clinic && role !== "patient") return { email, role: "clinic", profileId: clinic.id, name: clinic.name };
+    if (clinic && role !== "patient") return { email, role: "clinic", profileId: clinic.id, name: clinic.name, clinicRole: "doctor" };
+
+    // An assistant on a clinic team (supabase/migrations/20261212_clinic_team.sql).
+    const { data: staff } = await db().from("clinic_staff").select("clinic_id, name, role").eq("email", email.toLowerCase()).maybeSingle();
+    if (staff) return { email, role: "clinic", profileId: staff.clinic_id, name: staff.name, clinicRole: staff.role as ClinicRole };
 
     const { data: patient } = await db().from("patients").select("id, full_name").eq("email", email).maybeSingle();
     if (patient) return { email, role: "patient", profileId: patient.id, name: patient.full_name };
@@ -72,8 +76,8 @@ export const supabaseApi: DataApi = {
         if (!u) throw new Error("no-profile");
         return u;
     },
-    async signInAs(role) {
-        return supabaseApi.signIn(DEMO_USERS[role].email, DEMO_PASSWORD);
+    async signInAs(account) {
+        return supabaseApi.signIn(DEMO_USERS[account].email, DEMO_PASSWORD);
     },
     async registerPatient({ full_name, phone, email, password }) {
         // The patients row is created by a database trigger from this metadata
@@ -117,6 +121,21 @@ export const supabaseApi: DataApi = {
     },
     async updateClinic(id, patch) {
         must(await db().from("clinics").update(patch).eq("id", id));
+    },
+
+    async listStaff(clinicId) {
+        return (must(await db().from("clinic_staff").select("*").eq("clinic_id", clinicId).order("created_at")) ?? []) as ClinicStaff[];
+    },
+    async addStaff({ clinic_id, name, email }) {
+        const row = { id: crypto.randomUUID(), clinic_id, name: name.trim(), email: email.trim().toLowerCase(), role: "assistant" as const };
+        const { error } = await db().from("clinic_staff").insert(row);
+        if (error?.message.includes("already runs a clinic")) throw new Error("clinic-email");
+        if (error?.code === "23505") throw new Error("staff-taken");
+        if (error) throw new Error(error.message);
+        return row;
+    },
+    async removeStaff(id) {
+        must(await db().from("clinic_staff").delete().eq("id", id));
     },
 
     async getSchedules(clinicId) {

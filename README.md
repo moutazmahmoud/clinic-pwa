@@ -54,6 +54,20 @@ Demo mode turns on when `NEXT_PUBLIC_DEMO_MODE=1` or when no Supabase keys are s
 - A unique index blocks double booking, and `get_booked_times()` returns taken times without exposing who booked them
 - A trigger stops clinics from editing their own rating, email or visibility
 
+### Clinic teams
+
+`supabase/migrations/20261212_clinic_team.sql` adds a doctor and assistants to each clinic. The account on the clinic's email is the doctor; the doctor adds assistants by email on the Team page, and an assistant signs up with that email to reach the same dashboard.
+
+| | Doctor | Assistant |
+|---|---|---|
+| Bookings: confirm, cancel, done, no-show | Yes | Yes |
+| Time off | Yes | Yes |
+| Weekly hours and slot length | Yes | View only |
+| Clinic profile | Yes | No |
+| Team | Yes | No |
+
+Policies ask `my_clinic_id()` and `my_clinic_role()` (SECURITY DEFINER) who the caller is, so the rules hold in the database, not only in the UI.
+
 ## Getting started
 
 ```bash
@@ -63,7 +77,7 @@ npm run dev          # demo mode if no Supabase keys are set
 
 To use a real Supabase project:
 
-1. In Authentication, add the demo users you want to sign in with (`admin@demo.mawid.app`, `clinic@demo.mawid.app`, `salma@demo.mawid.app`).
+1. In Authentication, add the demo users you want to sign in with (`admin@demo.mawid.app`, `clinic@demo.mawid.app`, `assistant@demo.mawid.app`, `salma@demo.mawid.app`).
 2. Run `supabase/setup.sql` in the SQL editor. It creates the schema, policies and demo data in one transaction, and gives the admin user its role. Rebuild it with `npx tsx scripts/build-setup-sql.ts` after changing the schema or seed.
 3. Create `.env.local` with the project URL and its publishable (or anon) key:
 

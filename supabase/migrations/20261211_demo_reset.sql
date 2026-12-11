@@ -3,7 +3,7 @@
 --
 -- The public site lets anyone sign in to the demo accounts, so every night this
 -- puts the demo back: original clinics and hours, fresh appointments around
--- today, and the demo accounts' public password and roles. Real accounts and
+-- today, the demo team, and the demo accounts' public password and roles. Real accounts and
 -- patient profiles created by visitors are left alone.
 -- ==========================================================================
 
@@ -43,6 +43,7 @@ begin
   delete from appointments where true;
   delete from unavailable_slots where true;
   delete from clinics where id <> all (demo_ids);
+  delete from clinic_staff where true;
 
   insert into clinics (id, email, name, name_ar, doctor_name, doctor_name_ar, specialty, area, phone, working_hours, bio, bio_ar, address, address_ar, slot_duration_minutes, fee_egp, rating, reviews_count, years_experience, is_active) values
     ('00000000-0000-4000-8000-0000000c0001', 'clinic@demo.mawid.app', 'Nile Smile Dental', 'عيادة نايل سمايل للأسنان', 'Dr. Karim Fathy', 'د. كريم فتحي', 'dentistry', 'maadi', '+20 100 000 0101', 'Sat–Thu, 10:00–18:00', 'Gentle family dentistry, implants and same-day whitening. We explain every step before we start, and we run on time.', 'طب أسنان للعائلة، وزراعة، وتبييض في نفس اليوم. بنشرح كل خطوة قبل ما نبدأ، والمواعيد بتمشي في وقتها.', '12 Road 9, Maadi, Cairo', '١٢ شارع ٩، المعادي، القاهرة', 30, 450, 4.9, 312, 14, true),
@@ -222,11 +223,15 @@ begin
     values (v.clinic_id, d, v.at, 'Salma Adel', '+20 100 000 0200', '00000000-0000-4000-8000-0000000a0001', v.status, (d - 3)::timestamptz);
   end loop;
 
+  -- The demo doctor's assistant.
+  insert into clinic_staff (clinic_id, email, name, role) values
+    ('00000000-0000-4000-8000-0000000c0001', 'assistant@demo.mawid.app', 'Hoda Samir', 'assistant');
+
   -- Demo accounts: the public password, and the admin role.
   update auth.users
      set encrypted_password = crypt('mawid-demo-2026', gen_salt('bf')),
          email_confirmed_at = coalesce(email_confirmed_at, now())
-   where email in ('salma@demo.mawid.app', 'clinic@demo.mawid.app', 'admin@demo.mawid.app');
+   where email in ('salma@demo.mawid.app', 'clinic@demo.mawid.app', 'assistant@demo.mawid.app', 'admin@demo.mawid.app');
   update auth.users
      set raw_app_meta_data = coalesce(raw_app_meta_data, '{}'::jsonb) || '{"role":"admin"}'
    where email = 'admin@demo.mawid.app';

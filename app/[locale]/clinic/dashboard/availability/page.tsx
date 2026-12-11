@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { format } from "date-fns";
-import { Check, CalendarOff, Trash2 } from "lucide-react";
+import { Check, CalendarOff, LockKeyhole, Trash2 } from "lucide-react";
 import type { ClinicSchedule, UnavailableSlot } from "@/types";
 import { api } from "@/lib/data";
 import { useSession } from "@/lib/session";
@@ -21,12 +21,15 @@ const DURATIONS = [15, 20, 30, 40, 45, 60];
 
 export default function Availability() {
     const t = useTranslations("Availability");
+    const team = useTranslations("Team");
     const days = useTranslations("Days");
     const c = useTranslations("Common");
     const d = useTranslations("Dash");
     const locale = useLocale();
     const { user } = useSession();
     const clinicId = user?.profileId ?? "";
+    // Assistants see the weekly hours but only the doctor changes them.
+    const canEditHours = user?.clinicRole !== "assistant";
 
     const [rows, setRows] = useState<Row[] | null>(null);
     const [duration, setDuration] = useState(30);
@@ -86,7 +89,7 @@ export default function Availability() {
                             <p className="mt-1 text-sm text-muted">{t("sub")}</p>
                         </div>
                         <Field label={t("slot")} className="w-36">
-                            <Select value={duration} onChange={(e) => { setDuration(Number(e.target.value)); setSaving("idle"); }} className="h-10">
+                            <Select value={duration} disabled={!canEditHours} onChange={(e) => { setDuration(Number(e.target.value)); setSaving("idle"); }} className="h-10">
                                 {DURATIONS.map((m) => <option key={m} value={m}>{c("minutes", { n: formatNumber(m, locale) })}</option>)}
                             </Select>
                         </Field>
@@ -97,16 +100,16 @@ export default function Availability() {
                             const r = rows.find((x) => x.day_of_week === dow)!;
                             return (
                                 <li key={dow} className="flex flex-wrap items-center gap-4 py-3.5">
-                                    <button type="button" role="switch" aria-checked={r.is_active} onClick={() => update(dow, { is_active: !r.is_active })}
-                                        className={cn("relative h-6 w-11 shrink-0 rounded-full transition-colors", r.is_active ? "bg-pine-600" : "bg-line-strong")}>
+                                    <button type="button" role="switch" aria-checked={r.is_active} disabled={!canEditHours} onClick={() => update(dow, { is_active: !r.is_active })}
+                                        className={cn("relative h-6 w-11 shrink-0 rounded-full transition-colors disabled:opacity-60", r.is_active ? "bg-pine-600" : "bg-line-strong")}>
                                         <span className={cn("absolute top-0.5 size-5 rounded-full bg-white shadow transition-[inset-inline-start]", r.is_active ? "start-[1.375rem]" : "start-0.5")} />
                                     </button>
                                     <span className={cn("w-24 font-semibold", !r.is_active && "text-muted")}>{days(String(dow) as "0")}</span>
                                     {r.is_active ? (
                                         <div className="flex items-center gap-2">
-                                            <Input type="time" step={900} aria-label={t("from")} value={r.start_time.slice(0, 5)} onChange={(e) => update(dow, { start_time: `${e.target.value}:00` })} className="h-10 w-[8.5rem]" />
+                                            <Input type="time" step={900} disabled={!canEditHours} aria-label={t("from")} value={r.start_time.slice(0, 5)} onChange={(e) => update(dow, { start_time: `${e.target.value}:00` })} className="h-10 w-[8.5rem]" />
                                             <span className="text-muted">–</span>
-                                            <Input type="time" step={900} aria-label={t("to")} value={r.end_time.slice(0, 5)} onChange={(e) => update(dow, { end_time: `${e.target.value}:00` })} className="h-10 w-[8.5rem]" />
+                                            <Input type="time" step={900} disabled={!canEditHours} aria-label={t("to")} value={r.end_time.slice(0, 5)} onChange={(e) => update(dow, { end_time: `${e.target.value}:00` })} className="h-10 w-[8.5rem]" />
                                         </div>
                                     ) : (
                                         <span className="text-sm text-muted">{t("closed")}</span>
@@ -117,10 +120,16 @@ export default function Availability() {
                     </ul>
 
                     {error && <p className="mt-4 text-sm text-rose-700">{error}</p>}
-                    <div className="mt-6 flex items-center gap-3">
-                        <Button onClick={save} loading={saving === "saving"}>{c("save")}</Button>
-                        {saving === "saved" && <span className="inline-flex items-center gap-1.5 text-sm font-semibold text-pine-700"><Check className="size-4" />{c("saved")}</span>}
-                    </div>
+                    {canEditHours ? (
+                        <div className="mt-6 flex items-center gap-3">
+                            <Button onClick={save} loading={saving === "saving"}>{c("save")}</Button>
+                            {saving === "saved" && <span className="inline-flex items-center gap-1.5 text-sm font-semibold text-pine-700"><Check className="size-4" />{c("saved")}</span>}
+                        </div>
+                    ) : (
+                        <p className="mt-6 flex items-center gap-2 rounded-2xl bg-paper px-4 py-3 text-sm text-ink-2">
+                            <LockKeyhole className="size-4 shrink-0" />{team("hoursReadOnly")}
+                        </p>
+                    )}
                 </Card>
 
                 <Card className="p-5 sm:p-7">

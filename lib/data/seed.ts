@@ -1,5 +1,5 @@
 import { addDays, format, subDays } from "date-fns";
-import type { Appointment, AppointmentStatus, Clinic, ClinicSchedule, Patient, UnavailableSlot } from "@/types";
+import type { Appointment, AppointmentStatus, Clinic, ClinicSchedule, ClinicStaff, Patient, UnavailableSlot } from "@/types";
 
 /**
  * Demo data. Every name, phone number and address here is invented.
@@ -173,6 +173,12 @@ export const SEED_PATIENT: Patient = {
     phone: "+20 100 000 0200", created_at: "2026-01-04T10:00:00Z",
 };
 
+/** The demo doctor's assistant. */
+export const SEED_STAFF: ClinicStaff[] = [{
+    id: "s-01", clinic_id: C(1), email: DEMO_USERS.assistant.email, name: DEMO_USERS.assistant.name,
+    role: "assistant", created_at: "2026-02-01T10:00:00Z",
+}];
+
 const FIRST = ["Ahmed", "Mariam", "Youssef", "Nour", "Omar", "Habiba", "Mostafa", "Farida", "Ali", "Malak", "Khaled", "Jana", "Hassan", "Laila", "Ziad", "Salma"];
 const LAST = ["Hassan", "Mahmoud", "Ibrahim", "Saeed", "Fawzy", "Ezzat", "Ramadan", "Shawky", "Nasser", "Gamal"];
 
@@ -203,9 +209,10 @@ export interface DemoDb {
     unavailable: UnavailableSlot[];
     patients: Patient[];
     appointments: Appointment[];
+    staff: ClinicStaff[];
 }
 
-export const DEMO_DB_VERSION = 2;
+export const DEMO_DB_VERSION = 3;
 
 export function buildSeed(today = new Date()): DemoDb {
     const rand = rng(20260109);
@@ -275,5 +282,6 @@ export function buildSeed(today = new Date()): DemoDb {
         version: DEMO_DB_VERSION, seededFor: todayStr,
         clinics: SEED_CLINICS.map((c, i) => ({ ...c, created_at: subDays(today, 200 - i * 12).toISOString() })),
         schedules, unavailable, patients: [SEED_PATIENT], appointments,
+        staff: SEED_STAFF.map((s) => ({ ...s })),
     };
 }
