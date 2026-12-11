@@ -29,7 +29,9 @@ export default function PatientBookings() {
     const [tab, setTab] = useState<"upcoming" | "past">("upcoming");
 
     const load = () => Promise.all([api.listMyAppointments(), api.listClinics({ includeInactive: true })])
-        .then(([a, c]) => { setAppts(a); setClinics(new Map(c.map((x) => [x.id, x]))); });
+        .then(([a, c]) => { setAppts(a); setClinics(new Map(c.map((x) => [x.id, x]))); })
+        // Never leave the page on a skeleton: show the empty state if loading fails.
+        .catch((e) => { console.error("Could not load bookings", e); setAppts((cur) => cur ?? []); });
     useEffect(() => { load(); }, []);
 
     const now = format(new Date(), "yyyy-MM-dd HH:mm");

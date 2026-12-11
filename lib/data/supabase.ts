@@ -57,7 +57,12 @@ export const supabaseApi: DataApi = {
         return resolve(data.user);
     },
     onSessionChange(cb) {
-        const { data } = db().auth.onAuthStateChange(async (_e, session) => cb(await resolve(session?.user ?? null)));
+        // The callback runs inside Supabase's auth lock. Calling Supabase from it
+        // (resolve() queries the profile) deadlocks every later request, which
+        // left dashboards loading forever right after sign-up. Run it afterwards.
+        const { data } = db().auth.onAuthStateChange((_e, session) => {
+            setTimeout(() => { void resolve(session?.user ?? null).then(cb); }, 0);
+        });
         return () => data.subscription.unsubscribe();
     },
     async signIn(email, password) {
