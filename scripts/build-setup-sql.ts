@@ -195,6 +195,8 @@ ${read("supabase/migrations/20261211_api_grants.sql")}
 
 ${read("supabase/migrations/20261211_booking_policy.sql")}
 
+${read("supabase/migrations/20261211_patient_signup.sql")}
+
 ${reset}
 -- Fill the demo data now. Create the demo users in Authentication first, so they
 -- get their password and roles; re-run "select public.reset_demo_data();" any time.

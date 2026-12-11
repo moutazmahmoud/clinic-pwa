@@ -71,11 +71,22 @@ export const supabaseApi: DataApi = {
         return supabaseApi.signIn(DEMO_USERS[role].email, DEMO_PASSWORD);
     },
     async registerPatient({ full_name, phone, email, password }) {
-        const { data, error } = await db().auth.signUp({ email, password });
+        // The patients row is created by a database trigger from this metadata
+        // (supabase/migrations/20261211_patient_signup.sql), so sign-up works
+        // even while the email still needs confirming.
+        const { data, error } = await db().auth.signUp({
+            email, password,
+            options: {
+                data: { role: "patient", full_name, phone },
+                emailRedirectTo: `${location.origin}/login`,
+            },
+        });
         if (error) throw new Error(error.message.includes("registered") ? "email-taken" : error.message);
-        must(await db().from("patients").insert({ full_name, phone, email }));
+        // With confirmation on, Supabase hides existing emails: no error, no identities.
+        if (data.user && data.user.identities?.length === 0) throw new Error("email-taken");
+        if (!data.session) throw new Error("check-email");
         const u = await resolve(data.user);
-        if (!u) throw new Error("check-email");
+        if (!u) throw new Error("no-profile");
         return u;
     },
     async signOut() {
