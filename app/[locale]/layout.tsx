@@ -13,6 +13,7 @@ import { notFound } from "next/navigation";
 import { routing } from "@/i18n/navigation";
 import { SessionProvider } from "@/lib/session";
 import { DemoBanner } from "@/components/site/DemoBanner";
+import { ChatWidget } from "@/components/assistant/ChatWidget";
 import "../globals.css";
 
 export function generateStaticParams() {
@@ -50,6 +51,7 @@ export default async function LocaleLayout({ children, params }: { children: Rea
                     <SessionProvider>
                         <DemoBanner />
                         {children}
+                        <ChatWidget />
                     </SessionProvider>
                 </NextIntlClientProvider>
             </body>

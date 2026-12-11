@@ -332,5 +332,27 @@
         "doctorOnly": "Only the doctor can change this",
         "doctorOnlyBody": "Ask the doctor if something here needs updating.",
         "hoursReadOnly": "Only the doctor can change weekly hours. You can still add time off."
+    },
+    "Assistant": {
+        "open": "Book with AI",
+        "title": "Mawid Assistant",
+        "subtitle": "AI receptionist · books real free times",
+        "hello": "Hi! I can find a clinic and book a free time for you. What do you need?",
+        "s1": "A dentist in Maadi this week",
+        "s2": "Who's free tomorrow for a child?",
+        "s3": "عايز دكتور جلدية في مصر الجديدة",
+        "placeholder": "Write a message",
+        "send": "Send",
+        "close": "Close",
+        "restart": "Start over",
+        "typing": "Typing",
+        "disclaimer": "AI can make mistakes. It never gives medical advice. In an emergency call 123.",
+        "booked": "Booking requested",
+        "code": "Booking code:",
+        "viewClinic": "View clinic",
+        "call": "Call",
+        "busy": "I couldn't reply just now. Please try again in a moment.",
+        "offline": "The assistant is offline right now. You can still book from the clinic pages.",
+        "limit": "You've reached today's message limit. You can still book from the clinic pages."
     }
 }
