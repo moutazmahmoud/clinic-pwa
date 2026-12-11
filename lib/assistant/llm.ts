@@ -59,7 +59,7 @@ function systemPrompt(lastUser: string, memo: Memo) {
         "",
         "How to book:",
         "1. Find the clinic with search_clinics. Use the specialty/area keys above. If the patient describes a problem, pick the usual specialty for it (tooth pain: dentistry; skin rash: dermatology; a child's fever: pediatrics) without discussing causes.",
-        "2. Get real free times with get_available_times and offer at most 5 of them in one sentence. Never invent clinics, doctors, ids, fees, times or ratings; use only tool results.",
+        "2. Get real free times with get_available_times and offer only the times it returns, in one short sentence, written as their label. Never invent clinics, doctors, ids, fees, times or ratings; use only tool results.",
         "3. Ask for the patient's full name and Egyptian mobile number if you don't have them.",
         "4. Show a one-line summary: clinic and doctor, day and date, time, name, phone. Ask them to confirm.",
         "5. Only after a clear yes in their latest message, call book_appointment with patient_confirmed true. Then give the booking code and say the clinic will confirm.",

@@ -2,6 +2,13 @@ import type { Appointment, Clinic } from "@/types";
 import { AREAS, SPECIALTIES, findArea, findSpecialty } from "@/constants";
 import { addDaysTo, cairoNow, freeTimes, store, weekday } from "./data";
 
+/** "16:30" -> "4:30 PM", so the model never has to convert. */
+const label = (t: string) => {
+    const [h, m] = t.split(":").map(Number);
+    return `${h % 12 || 12}:${String(m).padStart(2, "0")} ${h < 12 ? "AM" : "PM"}`;
+};
+const offer = (times: string[], n: number) => times.slice(0, n).map((t) => ({ time: t, label: label(t) }));
+
 const DAY = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
 import { normalizePhone } from "./guardrails";
 
@@ -26,7 +33,7 @@ export const TOOLS = [
         type: "function",
         function: {
             name: "get_available_times",
-            description: "Free appointment times for one clinic. Give a date for that day only; leave it out to get the next days that have free times. Times are 24h Cairo time.",
+            description: "Free appointment times for one clinic (Cairo time). Give a date for that day only; leave it out to get the next days that have free times. Show patients the label; pass the 24h time to book_appointment.",
             parameters: {
                 type: "object",
                 properties: {
@@ -162,14 +169,14 @@ export async function runTool(name: string, args: Record<string, unknown>, trace
                 if (args.date < today) return { error: "That date has passed." };
                 const r = await freeTimes(clinic, args.date);
                 remember(trace, clinic.id, args.date, r.times);
-                return { date: args.date, weekday: DAY[weekday(args.date)], open: r.open, free_times: r.times.slice(0, 8), more: Math.max(0, r.times.length - 8) };
+                return { date: args.date, weekday: DAY[weekday(args.date)], open: r.open, free_times: offer(r.times, 5), more: Math.max(0, r.times.length - 5) };
             }
-            const days: { date: string; weekday: string; free_times: string[] }[] = [];
+            const days: { date: string; weekday: string; free_times: ReturnType<typeof offer> }[] = [];
             for (let i = 0; i < 14 && days.length < 2; i++) {
                 const date = addDaysTo(today, i);
                 const r = await freeTimes(clinic, date);
                 if (r.times.length) {
-                    days.push({ date, weekday: DAY[weekday(date)], free_times: r.times.slice(0, 6) });
+                    days.push({ date, weekday: DAY[weekday(date)], free_times: offer(r.times, 4) });
                     remember(trace, clinic.id, date, r.times);
                 }
             }
@@ -189,13 +196,13 @@ export async function runTool(name: string, args: Record<string, unknown>, trace
             if (!phone) return { error: "That isn't a valid Egyptian mobile number (01X XXXX XXXX). Ask again." };
             const date = String(args.date ?? ""), time = String(args.time ?? "").slice(0, 5);
             const free = await freeTimes(clinic, date);
-            if (!free.times.includes(time)) return { error: "That time isn't free any more.", free_times: free.times.slice(0, 8) };
+            if (!free.times.includes(time)) return { error: "That time isn't free any more.", free_times: offer(free.times, 5) };
 
             const row: Appointment = {
                 id: crypto.randomUUID(), clinic_id: clinic.id, date, time, status: "pending",
                 patient_name: name, patient_phone: phone, patient_id: null, created_at: new Date().toISOString(),
             };
-            if ((await store.insert(row)) === "taken") return { error: "Someone just took that time.", free_times: free.times.filter((t) => t !== time).slice(0, 8) };
+            if ((await store.insert(row)) === "taken") return { error: "Someone just took that time.", free_times: offer(free.times.filter((t) => t !== time), 5) };
             const code = row.id.slice(-6).toUpperCase();
             trace.booking = { code, clinicId: clinic.id, clinicName: clinic.name, clinicNameAr: clinic.name_ar ?? clinic.name, date, time, patientName: name };
             return { booked: true, code, status: "pending", note: "The clinic confirms by phone or WhatsApp." };
